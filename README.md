@@ -55,6 +55,7 @@ before broader compatibility is claimed.
 
 - Home Assistant config flow for Navimow account setup
 - Mower status, battery, progress and weekly mowing area
+- Shows map creation as Mapping rather than mowing in the zone dashboard
 - Live LiDAR map camera with mower position
 - Fast position bootstrap when mowing starts
 - Friendly editable zone names

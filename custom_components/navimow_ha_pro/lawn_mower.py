@@ -102,6 +102,8 @@ class NavimowLawnMower(CoordinatorEntity[NavimowCoordinator], LawnMowerEntity):
         state = self.coordinator.get_device_state()
         if not state:
             return None
+        if self.coordinator.get_display_status() == "mapping":
+            return None
         status_value = getattr(state.state, "value", state.state)
         status = str(status_value).lower()
         activity = MOWER_STATUS_TO_ACTIVITY.get(status)
@@ -118,7 +120,7 @@ class NavimowLawnMower(CoordinatorEntity[NavimowCoordinator], LawnMowerEntity):
             return {}
         attributes: dict[str, Any] = {
             "battery": state.battery,
-            "status": state.state,
+            "status": self.coordinator.get_display_status(),
         }
         if state.signal_strength is not None:
             attributes["signal_strength"] = state.signal_strength

@@ -531,7 +531,11 @@ class NavimowZoneDashboardCard extends HTMLElement {
     const cameraName=String(camera?.attributes?.friendly_name||'').replace(/\s+Live mowing map$/i,'').trim();
     return cameraName||'Navimow';
   }
-  _prettyState(v){ return String(v||'unknown').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()); }
+  _prettyState(v){
+    const raw=String(v||'unknown').trim().toLowerCase();
+    if(raw==='mapping'||raw==='ismapping') return 'Mapping';
+    return raw.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+  }
   _update(){
     const cam=this._entity(this.config.camera);
     if(!cam) return;
@@ -539,8 +543,9 @@ class NavimowZoneDashboardCard extends HTMLElement {
     if(mowerTitle) mowerTitle.textContent=this._mowerDisplayName(cam);
     const battery=this._state(this.config.battery, cam.attributes.battery ?? '—');
     const rawStatus=String(this._state(this.config.status,this._state(this.config.mower))||'unknown').trim().toLowerCase();
+    const mapping=rawStatus==='mapping'||rawStatus==='ismapping';
     const paused=/pause/.test(rawStatus);
-    const mowing=!paused && /mow|working|running/.test(rawStatus);
+    const mowing=!mapping && !paused && /mow|working|running/.test(rawStatus);
     const returning=/return|docking/.test(rawStatus);
     const atBase=/docked|idle|charging|ischarging|isidle/.test(rawStatus) && !returning;
     this._operatingState={paused,mowing,returning,atBase,raw:rawStatus};
@@ -548,7 +553,7 @@ class NavimowZoneDashboardCard extends HTMLElement {
     const status=this._prettyState(rawStatus);
     this.querySelector('#batteryTop').textContent=`${battery}%`;
     this.querySelector('#statusTop').textContent=status;
-    const statusPill=this.querySelector('#statusTop')?.closest('.pill'); if(statusPill) statusPill.classList.toggle('activeStatus',/mow|return|pause|delay/.test(String(status).toLowerCase()));
+    const statusPill=this.querySelector('#statusTop')?.closest('.pill'); if(statusPill) statusPill.classList.toggle('activeStatus',/mow|mapping|return|pause|delay/.test(String(status).toLowerCase()));
     this.querySelector('#stateText').childNodes[0].nodeValue=status;
     const pauseBtn=this.querySelector('#pauseBtn');
     if(pauseBtn){

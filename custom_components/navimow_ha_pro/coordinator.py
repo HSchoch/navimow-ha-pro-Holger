@@ -2794,6 +2794,22 @@ class NavimowCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     def get_device_state(self) -> DeviceStateMessage | None:
         return self.data.get("state")
 
+    def get_display_status(self) -> str | None:
+        state = self.get_device_state()
+        if state is None:
+            return None
+
+        raw_status = (state.metrics or {}).get("raw_state")
+        if isinstance(raw_status, str) and raw_status.strip().lower() == "ismapping":
+            return "mapping"
+
+        value = getattr(state.state, "value", state.state)
+        if value is None:
+            return None
+        if str(value).strip().lower() == "ismapping":
+            return "mapping"
+        return str(value)
+
     def get_device_attributes(self) -> DeviceAttributesMessage | None:
         return self.data.get("attributes")
 

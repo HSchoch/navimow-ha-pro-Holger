@@ -61,14 +61,7 @@ def _mapped_area(coordinator: NavimowCoordinator) -> float | None:
 
 
 def _state_value(coordinator: NavimowCoordinator) -> str | None:
-    state = coordinator.get_device_state()
-    value = getattr(state, "state", None) if state else None
-
-    return (
-        str(getattr(value, "value", value))
-        if value is not None
-        else None
-    )
+    return coordinator.get_display_status()
 
 
 def _schedule_summary(coordinator: NavimowCoordinator) -> str:
