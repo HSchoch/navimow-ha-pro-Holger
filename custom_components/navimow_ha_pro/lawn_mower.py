@@ -102,7 +102,9 @@ class NavimowLawnMower(CoordinatorEntity[NavimowCoordinator], LawnMowerEntity):
         state = self.coordinator.get_device_state()
         if not state:
             return None
-        activity = MOWER_STATUS_TO_ACTIVITY.get(state.state)
+        status_value = getattr(state.state, "value", state.state)
+        status = str(status_value).lower()
+        activity = MOWER_STATUS_TO_ACTIVITY.get(status)
         if activity is None:
             return None
         return LawnMowerActivity(activity)

@@ -107,6 +107,9 @@ HTTP_FALLBACK_MIN_INTERVAL: Final = 3600
 MOWER_STATUS_TO_ACTIVITY = {
     "idle": "docked",
     "mowing": "mowing",
+    "mapping": "mowing",
+    "ismapping": "mowing",
+    "isrunning": "mowing",
     "paused": "paused",
     "docked": "docked",
     "charging": "docked",
